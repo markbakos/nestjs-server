@@ -2,6 +2,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
+import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 
 import {
@@ -16,7 +17,10 @@ import { User } from './schemas/user.schema';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly userRepository: UserRepository) {}
+  constructor(
+    private readonly userRepository: UserRepository,
+    private readonly jwtService: JwtService,
+  ) {}
 
   private toRto(user: User & { _id: any; createdAt?: Date; updatedAt?: Date }): UserRto {
     return {
@@ -84,6 +88,52 @@ export class UsersService {
       throw new RpcException({
         statusCode: 500,
         message: 'Failed to fetch users',
+        error: error.message || 'Internal Server Error',
+      });
+    }
+  }
+
+  async login(dto: LoginDto): Promise<LoginResponseRto> {
+    try {
+      const user = await this.userRepository.findByEmail(dto.email);
+      
+      if (!user) {
+        throw new RpcException({
+          statusCode: 401,
+          message: 'Invalid credentials',
+          error: 'Unauthorized',
+        });
+      }
+
+      const isPasswordValid = await bcrypt.compare(dto.password, user.passwordHash);
+      
+      if (!isPasswordValid) {
+        throw new RpcException({
+          statusCode: 401,
+          message: 'Invalid credentials',
+          error: 'Unauthorized',
+        });
+      }
+
+      const payload = {
+        sub: (user as any)._id.toString(),
+        email: user.email,
+        username: user.username,
+      };
+
+      const accessToken = await this.jwtService.signAsync(payload);
+
+      return {
+        accessToken,
+        user: this.toRto(user as any),
+      };
+    } catch (error) {
+      if (error instanceof RpcException) {
+        throw error;
+      }
+      throw new RpcException({
+        statusCode: 500,
+        message: 'Failed to login',
         error: error.message || 'Internal Server Error',
       });
     }
