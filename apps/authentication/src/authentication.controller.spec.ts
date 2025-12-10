@@ -15,8 +15,8 @@ describe('AuthenticationController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(authenticationController.getHello()).toBe('Hello World!');
+    it('should return "Authentication is working"', () => {
+      expect(authenticationController.healthCheck()).toBe('Authentication is working');
     });
   });
 });
