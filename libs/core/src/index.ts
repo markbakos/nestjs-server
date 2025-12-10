@@ -1,2 +1,1 @@
-export * from './core.module';
-export * from './core.service';
+export * from '@app/core/networking/networking.service';
