@@ -1,0 +1,34 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  authentication:
+    build:
+      context: .
+      dockerfile: Dockerfile.auth
+    container_name: authentication
+    env_file:
+      - .env.auth
+    depends_on:
+      - mongo
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    container_name: gateway
+    env_file:
+      - .env.gateway
+    depends_on:
+      - authentication
+    ports:
+      - "3000:3000"
+
+volumes:
+  mongo-data:
