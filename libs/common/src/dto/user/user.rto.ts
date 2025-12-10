@@ -17,7 +17,7 @@ export class UserRto {
     description: 'Username of the user',
     example: 'test',
   })
-  name: string;
+  username: string;
 
   @ApiProperty({
     example: '2025-12-10T10:15:30.000Z',
