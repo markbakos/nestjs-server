@@ -15,8 +15,8 @@ describe('GatewayController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(gatewayController.getHello()).toBe('Hello World!');
+    it('should return "Gateway is working"', () => {
+      expect(gatewayController.healthCheck()).toBe('Gateway is working');
     });
   });
 });
