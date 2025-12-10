@@ -41,8 +41,8 @@ lerna-debug.log*
 .env.test.local
 .env.production.local
 .env.local
-.env.auth
-.env.gateway
+# .env.auth
+# .env.gateway
 
 # temp directory
 .temp
