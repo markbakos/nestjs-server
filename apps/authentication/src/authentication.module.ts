@@ -8,6 +8,8 @@ import { UsersModule } from './users/users.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath: process.env.NODE_ENV === 'production' ? '.env.auth' : ['.env.auth', '.env'],
+      ignoreEnvFile: false,
     }),
     MongooseModule.forRootAsync({
       inject: [ConfigService],
